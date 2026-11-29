@@ -73,6 +73,14 @@
 #'
 #' @export
 "[.dbi.table" <- function(x, i, j, by, keyby, nomatch = NA, on = NULL) {
+
+  if (length(match.call()) == 2L) {
+    if (requireNamespace("data.table")) {
+      return(as_data_table(x))
+    }
+    stop("package 'data.table' is not installed")
+  }
+
   x_sub <- substitute(x)
   parent <- parent.frame()
 
@@ -129,13 +137,6 @@
   on_sub <- substitute(on)
   if (inherits(on <- stry(on), "try-error")) {
     on <- on_sub
-  }
-
-  if (is.null(i) && is.null(j)) {
-    if (requireNamespace("data.table")) {
-      return(as_data_table(x))
-    }
-    stop("package 'data.table' is not installed")
   }
 
   if (j %is_call_to% ":=") {
