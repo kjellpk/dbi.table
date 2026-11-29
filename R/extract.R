@@ -1,3 +1,161 @@
+#' @rdname dbi.table-package
+#'
+#' @param x
+#'   A \code{dbi.table}.
+#'
+#' @param i
+#'   A logical expression of the columns of \code{x}, a \code{dbi.table},
+#'   or a \code{data.frame}. Use \code{i} to select a subset of the rows of
+#'   \code{x}. Note: unlike \code{data.table}, \code{i} \emph{cannot} be a
+#'   vector.
+#'
+#'   When \code{i} is a logical expression, the rows where the expression is
+#'   \code{TRUE} are returned. If the expression contains a symbol \code{foo}
+#'   that is not a column name of \code{x} but that is present in the calling
+#'   scope, then the value of \code{foo} will be substituted into the expression
+#'   if \code{foo} is a scalar, or if \code{foo} is a vector and is the
+#'   right-hand-side argument to \code{\%in\%} or \code{\%chin\%} (substitution
+#'   occurs when the extract (\code{[}) method is evaluated).
+#'
+#'   When \code{i} inherits from \code{data.frame}, it is coerced to a
+#'   \code{dbi.table}.
+#'
+#'   When \code{i} is a \code{dbi.table}, the rows of \code{x} that match
+#'   (according to the condition specificed in \code{on}) the rows
+#'   of \code{i} are returned. When \code{nomatch == NA}, all rows of \code{i}
+#'   are returned (right outer join); when \code{nomatch == NULL}, only the rows
+#'   of \code{i} that match a row of \code{x} are returned (inner join).
+#'
+#' @param j
+#'   A list of expressions, a literal character vector of column names of
+#'   \code{x}, an expression of the form \code{start_name:end_name}, or a
+#'   literal numeric vector of integer values indexing the columns of \code{x}.
+#'   Use \code{j} to select (and optionally, transform) the columns of \code{x}.
+#'
+#' @param by
+#'   A list of expressions, a literal character vector of column names of
+#'   \code{x}, an expression of the form \code{start_name:end_name}, or a
+#'   literal numeric vector of integer values indexing the columns of \code{x}.
+#'   Use \code{by} to control grouping when evaluating \code{j}.
+#'
+#' @param keyby
+#'   Same as \code{by}, but additionally sets the key of the resulting
+#'   \code{dbi.table} to the columns provided in \code{by}. May also be
+#'   \code{TRUE} or \code{FALSE} when \code{by} is provided as an alternative
+#'   way to accomplish the same operation.
+#'
+#' @param nomatch
+#'   Either \code{NA} or \code{NULL}.
+#'
+#' @param on
+#'   \itemize{
+#'     \item An unnamed character vector, e.g., \code{x[i, on = c("a", "b")]},
+#'           used when columns \code{a} and \code{b} are common to both \code{x}
+#'           and \code{i}.
+#'
+#'     \item Foreign key joins: As a named character vector when the join
+#'           columns have different names in \code{x} and \code{i}. For example,
+#'           \code{x[i, on = c(x1 = "i1", x2 = "i2")]} joins \code{x} and
+#'           \code{i} by matching columns \code{x1} and \code{x2} in \code{x}
+#'           with columns \code{i1} and \code{i2} in \code{i}, respectively.
+#'
+#'     \item Foreign key joins can also use the binary operator \code{==}, e.g.,
+#'           \code{x[i, on = c("x1 == i1", "x2 == i2")]}.
+#'
+#'     \item It is also possible to use \code{.()} syntax as
+#'           \code{x[i, on = .(a, b)]}.
+#'
+#'     \item Non-equi joins using binary operators \code{>=}, \code{>},
+#'           \code{<=}, \code{<} are also possible, e.g.,
+#'           \code{x[i, on = c("x >= a", "y <= b")]}, or
+#'           \code{x[i, on = .(x >= a, y <= b)]}.
+#'   }
+#'
+#' @export
+"[.dbi.table" <- function(x, i, j, by, keyby, nomatch = NA, on = NULL) {
+  x_sub <- substitute(x)
+  parent <- parent.frame()
+
+  if (has_over(x) || length(get_group_by(x)) || get_distinct(x)) {
+    x <- as_cte(x)
+  }
+
+  not_i <- FALSE
+
+  if (missing(i)) {
+    i <- NULL
+  } else {
+    i <- sub_lang(substitute(i), x, get_specials(x), parent)
+
+    if (is.data.frame(i)) {
+      i <- as.dbi.table(x, i)
+    }
+
+    if (i %is_call_to% "!" && is.dbi.table(i[[2L]])) {
+      not_i <- TRUE
+      i <- i[[2L]]
+    }
+  }
+
+  stopifnot(is.null(i) || is.call(i) || is.dbi.table(i))
+
+  by_missing <- (missing(by) && missing(keyby))
+  if (by_missing || missing(j)) {
+    if (!by_missing) {
+      warning("ignoring by/keyby because 'j' is not supplied")
+    }
+    by <- NULL
+    keyby <- FALSE
+  } else {
+    if (missing(by)) {
+      by <- preprocess_by(substitute(keyby), x, parent, !missing(j))
+      keyby <- TRUE
+    } else {
+      by <- preprocess_by(substitute(by), x, parent, !missing(j))
+      if (missing(keyby)) {
+        keyby <- FALSE
+      } else if (!is.logical(keyby) || (length(keyby) != 1L)) {
+        stop("when by and keyby are both provided, keyby must be TRUE or FALSE")
+      }
+    }
+  }
+
+  if (missing(j)) {
+    j <- NULL
+  } else {
+    j <- preprocess_j(substitute(j), x, parent, !is.null(by))
+  }
+
+  on_sub <- substitute(on)
+  if (inherits(on <- stry(on), "try-error")) {
+    on <- on_sub
+  }
+
+  if (is.null(i) && is.null(j)) {
+    if (requireNamespace("data.table")) {
+      return(as_data_table(x))
+    }
+    stop("package 'data.table' is not installed")
+  }
+
+  if (j %is_call_to% ":=") {
+    return(handle_the_walrus(x, i, j, by, parent, x_sub))
+  }
+
+  if (is.dbi.table(i)) {
+    return(merge_i_dbi_table(x, i, not_i, j, by, nomatch, on, parent))
+  }
+
+  if (is.null(j) && !is.null(by)) {
+    stop("cannot handle 'by' when 'j' is missing or 'NULL'", call. = FALSE)
+  }
+
+  x <- handle_i_call(x, i, parent)
+  handle_j(x, j, by, parent)
+}
+
+
+
 preprocess_j <- function(e, dbi_table, enclos, single.ok = FALSE) {
   if (e %is_call_to% ":=") {
     return(e)
