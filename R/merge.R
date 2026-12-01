@@ -197,7 +197,7 @@ merge_dbi_table <- function(x, y, by = NULL, by.x = NULL, by.y = NULL,
         by.y <- fk$foreign_key
         by.x <- fk$primary_key
         nm <- paste(by.y, collapse = "___")
-        nb <- x_names %notin% by.x
+        nb <- !(x_names %in% by.x)
         names(x)[nb] <- x_names[nb] <- paste(nm, x_names[nb], sep = ".")
 
         suffixes <- character(2L)

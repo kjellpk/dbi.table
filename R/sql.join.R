@@ -122,12 +122,12 @@ sql_join <- function(x, y, type, on, prefixes, parent_frame) {
   pre_x <- c(x)
   names(pre_x) <- paste0(prefixes[[1L]], names(pre_x))
 
-  uni_x <- c(x)[names_x %notin% names_y]
+  uni_x <- c(x)[!(names_x %in% names_y)]
 
   pre_y <- new_y
   names(pre_y) <- paste0(prefixes[[2L]], names(pre_y))
 
-  uni_y <- new_y[names(new_y) %notin% names_x]
+  uni_y <- new_y[!(names(new_y) %in% names_x)]
 
   xref <- c(pre_x, uni_x, pre_y, uni_y)
 
