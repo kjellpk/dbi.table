@@ -5,15 +5,19 @@
 #' @title Merge two dbi.tables
 #'
 #' @description
-#'   Merge two \code{\link{dbi.table}}s. By default, the columns to merge on are
-#'   determined by the first of the following cases to apply.
+#'   Merge two \code{\link{dbi.table}}s. By default, the columns to merge on
+#'   (i.e., the default values for \code{by.x} and \code{by.y}) are determined
+#'   by the first of the following cases to apply.
 #'
 #'   \enumerate{
-#'     \item If \code{x} and \code{y} are each unmodified \code{dbi.table}s in
-#'           the same \code{dbi.catalog} and if there is a single foreign key
-#'           relating \code{x} and \code{y} (either \code{x} referencing
-#'           \code{y}, or \code{y} referencing \code{x}), then it is used to set
-#'           \code{by.x} and \code{by.y}.
+#'     \item If \code{x} has 1 or more foreign keys that reference \code{y}
+#'           then the first of these foreign keys determines the columns to
+#'           merge on. In this case, and only in this case, the unused foreign
+#'           keys are included in the returned \code{dbi.table} and can be used
+#'           for subsequent foreign key merges.
+#'
+#'     \item If \code{y} has exactly one foreign key that references \code{x}
+#'           then this foreign key determines the columns to merge on.
 #'
 #'     \item If \code{x} and \code{y} have shared key columns, then they are
 #'           used to set \code{by} (that is,
@@ -31,13 +35,13 @@
 #'   }
 #'
 #'   Use the \code{by}, \code{by.x}, and \code{by.y} arguments explicitly to
-#'   override this default.
+#'   override the default.
 #'
 #' @param x,y
 #'   \code{\link{dbi.table}}s sharing the same DBI connection. If \code{y} is
-#'   not a \code{dbi.table} but does inherit from \code{data.frame}, then it is
-#'   coerced to a \code{dbi.table} using \code{\link{as.dbi.table}}. If \code{y}
-#'   is missing, a merge is performed for each of \code{x}'s foreign keys.
+#'   a \code{data.frame}, then it is coerced to a \code{dbi.table} using
+#'   \code{\link{as.dbi.table}}. If \code{y} is missing, a merge is performed
+#'   for each of \code{x}'s foreign keys.
 #'
 #' @param by
 #'   a character vector of shared column names in \code{x} and \code{y} to merge
@@ -75,9 +79,8 @@
 #'   name as any \code{by.x}.
 #'
 #' @param recursive
-#'   a logical value. Only used when \code{y} is missing. When \code{TRUE},
-#'   \code{merge} is called on each \code{dbi.table} prior to merging with
-#'   \code{x}. See examples.
+#'   a positive integer value. Only used when \code{y} is missing. Sets the
+#'   maximum recursion depth.
 #'
 #' @param \dots
 #'   additional arguments are passed to \code{\link{as.dbi.table}}.
@@ -108,7 +111,7 @@
 #'
 #'   #Track references Album but not Artist, Album references Artist
 #'   #This dbi.table includes the artist name
-#'   merge(chinook$main$Track, recursive = TRUE)
+#'   merge(chinook$main$Track, recursive = 2)
 #'
 #' @export
 merge.dbi.table <- function(x, y, by = NULL, by.x = NULL, by.y = NULL,
