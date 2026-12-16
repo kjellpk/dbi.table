@@ -152,7 +152,11 @@
   }
 
   x <- handle_i_call(x, i, parent)
-  handle_j(x, j, by, parent)
+  x <- handle_j(x, j, by, parent)
+  attr(x, "primary_key") <- NULL
+  attr(x, "foreign_keys") <- NULL
+
+  x
 }
 
 
@@ -479,6 +483,8 @@ handle_the_walrus <- function(x, i, j, by, env, x_sub) {
   xj[names(j)] <- j
   xj <- xj[setdiff(names(xj), names(j_null))]
   a$names <- names(xj)
+  a$primary_key <- NULL
+  a$foreign_keys <- NULL
   attributes(xj) <- a
 
   modify_in_place(x, x_sub, env, xj)
