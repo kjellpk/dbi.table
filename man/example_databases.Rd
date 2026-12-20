@@ -4,11 +4,14 @@
 \alias{example_databases}
 \alias{chinook.sqlite}
 \alias{chinook.duckdb}
+\alias{chinook.odbc}
 \title{Example Databases}
 \usage{
 chinook.sqlite()
 
 chinook.duckdb()
+
+chinook.odbc()
 }
 \value{
 a \code{\link[DBI:DBIConnection-class]{DBIConnection}} object, as

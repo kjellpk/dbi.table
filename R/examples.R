@@ -43,6 +43,32 @@ chinook.duckdb <- function() {
 
 
 
+#' @rdname example_databases
+#'
+#' @export
+chinook.odbc <- function(Driver = "SQLite3") {
+  if (!requireNamespace("odbc", quietly = TRUE)) {
+    stop("the \"odbc\" package must be installed to use 'chinook.odbc'",
+         call. = FALSE)
+  }
+
+  if (!(Driver %in% odbc::odbcListDrivers()$name)) {
+    stop("SQLite driver ", sQuote(Driver), " not found", call. = FALSE)
+  }
+
+  suppressMessages({
+    conn <- DBI::dbConnect(
+      drv = odbc::odbc(),
+      Driver = Driver,
+      Database = temp_db_path("chinook_odbc.sqlite")
+    )
+  })
+
+  load_chinook_database(conn)
+}
+
+
+
 temp_db_path <- function(db_file_name) {
   if (!dir.create(tmp_path <- tempfile("ex"))) {
     stop("could not create directory ", tmp_path)
