@@ -171,7 +171,7 @@ A dbi.table is a data structure that describes a SQL query (called the
   Album
 
   # 'id' can also be 'SQL'; use the same DBI connection as Album
-  Genre <- dbi.table(Album, DBI::SQL("chinook_duckdb.main.Genre"))
+  Genre <- dbi.table(Album, DBI::SQL("chinook.main.Genre"))
 
   # use the extract ([...]) method to subset the dbi.table
   Album[AlbumId < 5, .(Title, nchar = paste(nchar(Title), "characters"))]

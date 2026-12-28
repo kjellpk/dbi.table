@@ -45,13 +45,13 @@ The Chinook database is now attached to the search path in position 2.
 
     head(search(), 3)
 
-    ## [1] ".GlobalEnv"            "duckdb:chinook_duckdb" "package:data.table"
+    ## [1] ".GlobalEnv"         "duckdb:chinook"     "package:data.table"
 
 Its tables can be queried using `data.table`’s `[i, j, by]` syntax.
 
     Track[MediaTypeId == 1, .("#_of_Tracks" = .N), by = .(Composer)]
 
-    ## <chinook_duckdb> Track 
+    ## <chinook> Track 
     ##                                             Composer #_of_Tracks
     ##                                               <char>       <num>
     ##  Steven Tyler, Joe Perry, Jim Vallance, Holly Knight           1
@@ -68,7 +68,7 @@ The `csql` utility displays the `dbi.table`’s SQL query.
     ## SELECT Track.Composer AS Composer,
     ##        COUNT(*) AS "#_of_Tracks"
     ## 
-    ##   FROM chinook_duckdb.main.Track AS Track
+    ##   FROM chinook.main.Track AS Track
     ## 
     ##  WHERE Track.MediaTypeId = 1
     ## 
@@ -79,7 +79,7 @@ The `csql` utility displays the `dbi.table`’s SQL query.
 Simply `detach` the schema when you are finished and the `DBI`
 connection will be closed the next time garbage collection runs.
 
-    detach("duckdb:chinook_duckdb")
+    detach("duckdb:chinook")
 
 ## Supported Databases
 

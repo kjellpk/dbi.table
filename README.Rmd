@@ -71,7 +71,7 @@ Simply `detach` the schema when you are finished and the `DBI` connection will
 be closed the next time garbage collection runs.
 
 ```{r detach}
-detach("duckdb:chinook_duckdb")
+detach("duckdb:chinook")
 ```
 
 ## Supported Databases
