@@ -2,6 +2,6 @@
 ^README\.Rmd$
 ^README\.md$
 ^dbi\.table\.code-workspace$
-^scratch\.R$
 ^\.github$
 ^cran-comments\.md$
+^[^/]+\.R$
