@@ -1,10 +1,18 @@
-SELECT database_name AS catalog,
-       schema_name AS schema,
-       table_name AS table,
-       UNNEST(constraint_column_names) AS field
+SELECT catalog,
+       schema,
+       "table",
+       field
 
-  FROM duckdb_constraints()
+  FROM (
+       SELECT database_name AS catalog,
+              schema_name AS schema,
+              table_name AS table,
+              UNNEST(constraint_column_names) AS field,
+              generate_subscripts(constraint_column_names, 1) AS key_index
 
- WHERE constraint_type = 'PRIMARY KEY'
+         FROM duckdb_constraints()
 
- ORDER BY database_name, schema_name, table_name, UNNEST(constraint_column_indexes);
+        WHERE constraint_type = 'PRIMARY KEY'
+       ) AS pk
+
+ ORDER BY catalog, schema, "table", key_index;
