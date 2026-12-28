@@ -5,6 +5,9 @@
 #' @description These zero-argument functions return connections to the example
 #'              databases included in the \pkg{dbi.table} package.
 #'
+#' @param Driver
+#'   a character string specifying the ODBC SQLite driver name.
+#'
 #' @return
 #'   a \code{\link[DBI:DBIConnection-class]{DBIConnection}} object, as
 #'   returned by \code{\link[DBI]{dbConnect}}.

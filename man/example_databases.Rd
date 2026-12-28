@@ -11,7 +11,10 @@ chinook.sqlite()
 
 chinook.duckdb()
 
-chinook.odbc()
+chinook.odbc(Driver = "SQLite3")
+}
+\arguments{
+\item{Driver}{a character string specifying the ODBC SQLite driver name.}
 }
 \value{
 a \code{\link[DBI:DBIConnection-class]{DBIConnection}} object, as
