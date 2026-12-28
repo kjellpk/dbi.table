@@ -26,17 +26,18 @@
 dbi.catalog <- function(conn, ...) {
   catalog <- empty_catalog(conn)
   templates <- catalog_dbi_table_templates(catalog, ...)
+  default_schema <- db_short_name(catalog)
 
-  lapply(templates, function(u, catalog) {
+  lapply(templates, function(u, catalog, default_schema) {
     l <- length(id_name <- u$id@name)
-    schema_name <- if (l > 1L) id_name[[l - 1L]] else "main"
+    schema_name <- if (l > 1L) id_name[[l - 1L]] else default_schema
 
     if (is.null(schema <- catalog[[schema_name]])) {
       schema <- new_schema(schema_name, catalog)
     }
 
     makeActiveBinding(id_name[[l]], u$constructor, schema)
-  }, catalog = catalog)
+  }, catalog = catalog, default_schema = default_schema)
 
   catalog
 }
@@ -164,9 +165,7 @@ catalog_dbi_table_templates <- function(catalog, ...) {
     objs <- split(objs, ff)
 
     ids <- lapply(objs, function(u) u[[1L, "id"]])
-    fields <- lapply(objs, function(u) {
-      u[u$field_index, c("field", "type")]
-    })
+    fields <- lapply(objs, `[`, i = , j = c("field", "type"))
 
     mapply(dbi_table_template,
            id = ids, fields = fields,
@@ -191,7 +190,7 @@ catalog_dbi_table_templates <- function(catalog, ...) {
                  x = pks$id, MoreArgs = list(conn = catalog),
                  USE.NAMES = FALSE)
     pks <- split(pks, ff)
-    pks <- lapply(pks, function(u) u[u$column_index, "column"])
+    pks <- lapply(pks, `[`, i = , j = "field", drop = TRUE)
     lapply(names(pks), function(u) {
       assign(".primary_key", pks[[u]], templates[[u]])
     })
@@ -232,8 +231,8 @@ fk_df_to_list <- function(fk_df, conn) {
 
   lapply(split(fk_df, f = fk_df$foreign_key_name), function(u) {
     list(referenced_id_key = u[[1L, "ref_id_keys"]],
-         foreign_key = u$column_name,
-         primary_key = u$ref_column_name)
+         foreign_key = u$field_name,
+         primary_key = u$ref_field_name)
   })
 }
 
