@@ -1,6 +1,6 @@
 #' @rawNamespace S3method(catalog_objects,SQLiteConnection,catalog_objects_sqlite)
 catalog_objects_sqlite <- function(catalog, ...) {
-  schema <- DBI::dbGetQuery(catalog, sql_statement("sqlite_columns"))
+  schema <- DBI::dbGetQuery(catalog, sql_statement("sqlite_tables"))
   ids <- apply(schema, 1L, DBI::Id)
   names(ids) <- vapply(ids, id_name, "", conn = catalog)
 

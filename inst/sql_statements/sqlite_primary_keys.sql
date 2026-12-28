@@ -1,4 +1,4 @@
-SELECT name AS column
+SELECT name AS field
 
   FROM pragma_table_info(?, ?)
 
