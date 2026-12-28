@@ -17,7 +17,7 @@ chinook.sqlite <- function() {
   }
 
   conn <- DBI::dbConnect(RSQLite::SQLite(),
-                         temp_db_path("chinook_sqlite.sqlite"))
+                         temp_db_path("chinook.sqlite"))
 
   load_chinook_database(conn)
 }
@@ -35,7 +35,7 @@ chinook.duckdb <- function() {
 
   suppressMessages({
     conn <- DBI::dbConnect(duckdb::duckdb(),
-                           temp_db_path("chinook_duckdb.duckdb"))
+                           temp_db_path("chinook.duckdb"))
   })
 
   load_chinook_database(conn, schema_name = "main")
@@ -60,7 +60,7 @@ chinook.odbc <- function(Driver = "SQLite3") {
     conn <- DBI::dbConnect(
       drv = odbc::odbc(),
       Driver = Driver,
-      Database = temp_db_path("chinook_odbc.sqlite")
+      Database = temp_db_path("chinook.sqlite")
     )
   })
 
