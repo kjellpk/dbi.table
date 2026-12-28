@@ -40,7 +40,7 @@ dbi_table_template <- function(id, catalog, fields) {
     }
 
     if (is.function(pk)) {
-      pk <- pk(.self$catalog, .self$id)$column
+      pk <- pk(.self$catalog, .self$id)$field
       assign(".primary_key", pk, .self)
       return(.self$primary_key)
     }
