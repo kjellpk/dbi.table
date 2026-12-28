@@ -93,4 +93,4 @@ test_that("relational merge works with recursive = TRUE", {
   expect_true(all.equal(as.data.table(x), track, ignore.row.order = TRUE))
 })
 
-detach("duckdb:chinook_duckdb")
+detach("duckdb:chinook")
