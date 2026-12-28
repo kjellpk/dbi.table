@@ -190,7 +190,7 @@ The tables and views in the database schema are queriable as `dbi.table`s in the
 attached environment `r search()[[2L]]`.
 
 ```{r ls_chinook}
-ls("duckdb:chinook_duckdb")
+ls("duckdb:chinook")
 ```
 
 Note: Attaching a DBI connection is intended for an interactive exploratory
@@ -333,12 +333,12 @@ DBI::dbDisconnect(chinook)
 ```
 
 However, this leaves our R session in a wonky state. The environment
-"duckdb:chinook_duckdb" is still attached and there are several `dbi.table`s in
+"duckdb:chinook" is still attached and there are several `dbi.table`s in
 the global environment - all of these `dbi.table`s are associated with an
 invalid DBI connection.
 
 ```{r bork, error = TRUE}
-#A dbi.table in the duckdb:chinook_duckdb environment
+#A dbi.table in the duckdb:chinook environment
 Genre
 ```
 
@@ -346,7 +346,7 @@ The R objects associated with our now-closed DBI connection need to be cleaned
 up manually (or you could just restart R).
 
 ```{r clean_up_manually}
-detach("duckdb:chinook_duckdb")
+detach("duckdb:chinook")
 rm(catalog, my_album, x)
 ```
 
@@ -367,7 +367,7 @@ detach (or delete if a catalog). The DBI connection will be closed when the
 object is garbage collected.
 
 ```{r clean_up}
-detach("duckdb:chinook_duckdb")
+detach("duckdb:chinook")
 ```
 
 Further, when `dbi.table` owns the connection, it is able to reconnect in the
