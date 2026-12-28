@@ -1,6 +1,6 @@
 #' @rawNamespace S3method(catalog_objects,duckdb_connection,catalog_objects_duckdb)
 catalog_objects_duckdb <- function(catalog, ...) {
-  DBI::dbGetQuery(catalog, sql_statement("duckdb_fields"))
+  DBI::dbGetQuery(catalog, sql_statement("duckdb_columns"))
 }
 
 

@@ -1,6 +1,6 @@
 #' @rawNamespace S3method(catalog_objects,PqConnection,catalog_objects_PqConnection)
 catalog_objects_PqConnection <- function(catalog, ...) {
-  DBI::dbGetQuery(catalog, sql_statement("postgres_fields"))
+  DBI::dbGetQuery(catalog, sql_statement("postgres_columns"))
 }
 
 
