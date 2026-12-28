@@ -18,7 +18,7 @@ db_short_name_default <- function(conn) {
 
 
 dbi_connection_package <- function(conn) {
-  UseMethod("dbi_connection_package")
+  UseMethod("dbi_connection_package", dbi_connection(conn))
 }
 
 
