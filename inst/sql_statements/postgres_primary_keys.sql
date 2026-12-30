@@ -1,25 +1,23 @@
 SELECT current_database() AS catalog,
-       pg_namespace.nspname AS schema,
-       pg_class.relname AS table,
-       pg_attribute.attname AS field
+       n.nspname AS schema,
+       c.relname AS table,
+       a.attname AS field
 
-  FROM pg_catalog.pg_constraint
+  FROM pg_catalog.pg_constraint AS pk
 
-  JOIN pg_catalog.pg_class
-    ON pg_class.oid = pg_constraint.conrelid
+  JOIN pg_catalog.pg_class AS c
+    ON c.oid = pk.conrelid
 
-  JOIN pg_catalog.pg_namespace
-    ON pg_namespace.oid = pg_class.relnamespace
+  JOIN pg_catalog.pg_namespace AS n
+    ON n.oid = c.relnamespace
 
- CROSS JOIN UNNEST(pg_constraint.conkey) WITH ORDINALITY AS k(attnum, key_index)
+ CROSS JOIN UNNEST(pk.conkey)
+       WITH ORDINALITY AS k(attnum, key_index)
 
-  JOIN pg_catalog.pg_attribute AS pg_attribute
-    ON pg_attribute.attrelid = pg_class.oid
-   AND pg_attribute.attnum = k.attnum
+  JOIN pg_catalog.pg_attribute AS a
+    ON a.attrelid = c.oid
+   AND a.attnum = k.attnum
 
- WHERE pg_constraint.contype = 'p'
-   AND NOT pg_is_other_temp_schema(pg_namespace.oid)
-   AND has_schema_privilege(pg_namespace.oid, 'USAGE')
-   AND has_table_privilege(pg_class.oid, 'SELECT')
+ WHERE pk.contype = 'p'
 
- ORDER BY pg_namespace.nspname, pg_class.relname, k.key_index;
+ ORDER BY n.nspname, c.relname, k.key_index;

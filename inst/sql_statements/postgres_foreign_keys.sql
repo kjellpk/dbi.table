@@ -34,10 +34,5 @@ SELECT fk.conname AS foreign_key_name,
    AND ra.attnum = k.ref_attnum
 
  WHERE fk.contype = 'f'
-   AND NOT pg_is_other_temp_schema(n.oid)
-   AND has_schema_privilege(n.oid, 'USAGE')
-   AND has_schema_privilege(rn.oid, 'USAGE')
-   AND has_table_privilege(c.oid, 'SELECT')
-   AND has_table_privilege(rc.oid, 'SELECT')
 
  ORDER BY n.nspname, c.relname, fk.conname, k.key_index;
