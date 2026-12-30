@@ -294,16 +294,3 @@ print.dbi.schema <- function(x, ...) {
 
   invisible(x)
 }
-
-
-
-schemas_to_include <- function(conn) {
-  UseMethod("schemas_to_include")
-}
-
-
-
-#' @rawNamespace S3method(schemas_to_include,default,schemas_to_include_default)
-schemas_to_include_default <- function(conn) {
-  character(0)
-}

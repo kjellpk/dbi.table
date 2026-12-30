@@ -16,3 +16,10 @@ catalog_primary_keys_MariaDBConnection <- function(catalog, ...) {
 catalog_foreign_keys_MariaDBConnection <- function(catalog, ...) {
   DBI::dbGetQuery(catalog, sql_statement("mariadb_foreign_keys"))
 }
+
+
+
+#' @rawNamespace S3method(default_schema,MariaDBConnection,default_schema_mariadb)
+default_schema_mariadb <- function(conn) {
+  DBI::dbGetQuery(conn, "SELECT SCHEMA()")[[1L]]
+}

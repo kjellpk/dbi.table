@@ -1,10 +1,3 @@
-#' @rawNamespace S3method(default_schema,"Microsoft SQL Server",default_schema_Microsoft_SQL_Server)
-default_schema_Microsoft_SQL_Server <- function(conn) {
-  DBI::dbGetQuery(conn, "SELECT SCHEMA_NAME()")[[1L]]
-}
-
-
-
 #' @rawNamespace S3method(schemas_to_include,"Microsoft SQL Server",schemas_to_include_Microsoft_SQL_Server)
 schemas_to_include_Microsoft_SQL_Server <- function(conn) {
   c("INFORMATION_SCHEMA", "sys")

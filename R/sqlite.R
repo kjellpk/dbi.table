@@ -42,3 +42,10 @@ catalog_foreign_keys_sqlite <- function(catalog, ...) {
     }
   }
 }
+
+
+
+#' @rawNamespace S3method(default_schema,SQLiteConnection,default_schema_sqlite)
+default_schema_sqlite <- function(conn) {
+  "main"
+}

@@ -26,13 +26,6 @@ default_schema_duckdb <- function(conn) {
 
 
 
-#' @rawNamespace S3method(schemas_to_include,duckdb_connection,schemas_to_include_duckdb)
-schemas_to_include_duckdb <- function(conn) {
-  c("information_schema")
-}
-
-
-
 #' @rawNamespace S3method(temporary_dbi_table,duckdb_connection,temporary_dbi_table_duckdb)
 temporary_dbi_table_duckdb <- function(conn, x, key = NULL) {
   temp_name <- unique_table_name(TMP_BASE)

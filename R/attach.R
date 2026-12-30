@@ -56,7 +56,7 @@ dbi.attach <- function(what, pos = 2L, name = NULL, warn.conflicts = FALSE,
     }
   }
 
-  catalog <- dbi.catalog(what, schemas = schema)
+  catalog <- dbi.catalog(what)
   schemas <- ls(catalog)
 
   if (is.na(schema)) {
