@@ -1,10 +1,3 @@
-#' @rawNamespace S3method(schemas_to_include,"Microsoft SQL Server",schemas_to_include_Microsoft_SQL_Server)
-schemas_to_include_Microsoft_SQL_Server <- function(conn) {
-  c("INFORMATION_SCHEMA", "sys")
-}
-
-
-
 #' @rawNamespace S3method(write_select,"Microsoft SQL Server",write_select_Microsoft_SQL_Server)
 write_select_Microsoft_SQL_Server <- function(x, n) {
   if (all(vapply(setdiff(c(x), get_group_by(x)), call_can_aggregate, FALSE))) {
